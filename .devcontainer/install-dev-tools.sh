@@ -2,6 +2,9 @@
 # These are dependencies of tensorflow
 # Note that cuda-pytorch image used already installs many of these tools
 
+# Claude CLI
+curl -fsSL https://claude.ai/install.sh | bash
+
 # # Update system
 # apt-get update
 # apt-get upgrade -y
@@ -11,8 +14,8 @@
 #     python3-dev python3-pip python3-wheel python3-setuptools -y
 
 # Install Python packages
-python3 -m pip install --upgrade pip
-pip3 install --user -r .devcontainer/requirements.txt
+# python3 -m pip install --upgrade pip
+# pip3 install --user -r .devcontainer/requirements.txt
 
 # # CUDA and Libraries
 # # Update CUDA Linux GPG repository key
@@ -37,3 +40,4 @@ pip3 install --user -r .devcontainer/requirements.txt
 # pip3 cache purge # not needed since cache is already disabled
 # sudo apt-get autoremove -y
 # sudo apt-get clean
+

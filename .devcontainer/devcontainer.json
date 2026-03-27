@@ -1,5 +1,5 @@
 {
-  "name": "CUDA",
+  "name": "ROCm",
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
@@ -18,8 +18,11 @@
   //     "cudnnVersion": "8.9.2.26"
   //   }
   // },
+  "mounts": [
+        "source=${env:HOME}/.config/claude-container,target=/claude,type=bind"
+  ],
   "runArgs": [
-    "--gpus=all",
+    // "--gpus=all",
     "--rm",
     "--cap-add=SYS_ADMIN",
     "--network=host",
@@ -35,10 +38,10 @@
   // to install additional tools required for the development environment.
   "updateContentCommand": "bash .devcontainer/install-dev-tools.sh",
   "postCreateCommand": [
-    "nvidia-smi"
+    // "nvidia-smi"
   ],
   // Allow container to stop. See: https://github.com/microsoft/vscode-remote-release/issues/3512#issuecomment-1267053890
-  "overrideCommand": false,
+  // "overrideCommand": false,
   "customizations": {
     "vscode": {
       "extensions": [

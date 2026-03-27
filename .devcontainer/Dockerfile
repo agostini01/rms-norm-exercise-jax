@@ -1,13 +1,7 @@
 
-# For NVIDIA image from dockerhub, but currently using nvcr.io
-# ARG UBUNTU_VERSION="22.04"
-# ARG CUDA_VERSION="12.1.1"
-# ARG CUDNN_VERSION="8.9.2.26"
-# ARG CUDNN_V="8"
-# ARG PYTHON_VERSION="3.11"
-
-# FROM nvidia/cuda:${CUDA_VERSION}-cudnn${CUDNN_V}-devel-ubuntu${UBUNTU_VERSION} AS base
-FROM nvcr.io/nvidia/pytorch:24.03-py3 as base
+# Using ROCm JAX image for ROCm support
+# This image includes JAX with ROCm backend
+FROM rocm/jax:latest as base
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -21,9 +15,13 @@ ARG USERNAME=developer
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
+# A user 1000 is already present in the base image
 # Create the user
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
+# RUN groupadd --gid $USER_GID $USERNAME \
+RUN if id -u ubuntu >/dev/null 2>&1; then \
+    usermod -l $USERNAME -d /home/$USERNAME -m ubuntu && \
+    groupmod -n $USERNAME ubuntu; \
+    fi \
     && apt update \
     && apt install -y sudo \
     && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
@@ -34,13 +32,18 @@ RUN groupadd --gid $USER_GID $USERNAME \
 # COPY .devcontainer/requirements.txt /tmp/requirements.txt
 # RUN pip3 install -r /tmp/requirements.txt
 
-# Cleanup
-# RUN pip3 cache purge # cache is not enabled in the nvcr image
-RUN apt autoremove -y
-RUN apt clean
+RUN apt-get update \
+    && apt-get install -y build-essential \
+    && apt-get install -y wget curl less vim tmux git \
+    && apt-get install -y bash-completion \
+    && apt-get install -y unzip \
+    && apt-get autoremove -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 USER $USERNAME
+RUN echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 
 # Allow container to stop. See: https://github.com/microsoft/vscode-remote-release/issues/3512#issuecomment-1267053890
 # NOTE: May affect benchmarking
-CMD while sleep 120 && ps aux | egrep 'vscode.*[b]ootstrap-fork.*extensionHost.*' > /dev/null; do :; done
+# CMD while sleep 120 && ps aux | egrep 'vscode.*[b]ootstrap-fork.*extensionHost.*' > /dev/null; do :; done
